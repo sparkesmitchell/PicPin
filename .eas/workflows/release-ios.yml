@@ -1,0 +1,32 @@
+# Release PicPins for iOS: production build on Expo's servers, then upload to TestFlight.
+#
+# Start it by pushing to the `release` branch:
+#   git push origin main:release
+# Or run it by hand from any machine with eas-cli:
+#   eas workflow:run .eas/workflows/release-ios.yml
+#
+# One-time setup (see CLAUDE.md > Releasing):
+#   - GitHub repo linked to the Expo project (expo.dev > PicPins > Settings > GitHub)
+#   - App Store Connect API key stored on EAS (eas credentials -p ios)
+#
+# Each run uses one iOS build from the EAS plan.
+name: Release iOS
+
+on:
+  push:
+    branches: ['release']
+
+jobs:
+  build_ios:
+    name: Build iOS (production)
+    type: build
+    params:
+      platform: ios
+      profile: production
+
+  testflight:
+    name: Upload to TestFlight
+    needs: [build_ios]
+    type: testflight
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
